@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Database
+app.db
+*.sqlite3
+
+# IDE / Editor
+.opencode/
+.vscode/
+.idea/
+
+# Node / UI build
+ui/node_modules/
+ui/dist/
+
+# Temporary / working files
+*.tmp
+err.txt
+out.txt
+dummy.txt
+
+# Personal notes (not part of submission)
+convo.md
+estimate.md
+metrics_table.md
+plan.md
+tocheck.md

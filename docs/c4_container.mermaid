@@ -1,0 +1,7 @@
+C4Container
+    title C4 Container — Контейнеры системы
+
+    Container(api, "API-приложение", "FastAPI, Python", "Обрабатывает бизнес-логику и API-запросы")
+    ContainerDb(database, "База данных", "SQLite (встраиваемая)", "Хранит конфигурацию, данные пользователей и журнал событий")
+
+    Rel(api, database, "Чтение/Запись", "SQLAlchemy")

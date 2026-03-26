@@ -1,0 +1,13 @@
+C4Context
+    title C4 Context — Платформа A/B-тестирования
+
+    Person(product_manager, "Продакт-менеджер", "Управляет экспериментами, анализирует отчёты")
+    Person(developer, "Разработчик", "Интегрирует SDK, управляет feature-флагами")
+
+    System(ab_platform, "Платформа A/B-тестирования", "Управляет feature-флагами, экспериментами, собирает события")
+
+    System_Ext(client_app, "Клиентское приложение", "Продуктовое приложение, использующее feature-флаги")
+
+    Rel(product_manager, ab_platform, "Настраивает эксперименты, просматривает отчёты")
+    Rel(developer, ab_platform, "Управляет флагами")
+    Rel(client_app, ab_platform, "Запрашивает флаги, отправляет события")

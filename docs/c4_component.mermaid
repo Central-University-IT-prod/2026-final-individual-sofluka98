@@ -1,0 +1,19 @@
+flowchart TD
+    title[C4 Component — Критичный путь]
+
+    Auth["Middleware авторизации"]
+    FeatureService["Сервис Feature-флагов"]
+    ExpEngine["Движок экспериментов"]
+    EventIngestion["Приём событий"]
+    MetricsEngine["Движок метрик"]
+    Guardrails["Guardrails"]
+    DB[("БД")]
+
+    Auth --> FeatureService
+    FeatureService --> ExpEngine
+    ExpEngine --> DB
+    EventIngestion --> DB
+    EventIngestion --> MetricsEngine
+    MetricsEngine --> DB
+    MetricsEngine --> Guardrails
+    Guardrails --> ExpEngine

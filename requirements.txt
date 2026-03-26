@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+bcrypt
+python-dotenv
+requests
+pytest
+pytest-cov
+httpx

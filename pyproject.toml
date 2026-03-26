@@ -1,0 +1,24 @@
+
+[project]
+name = "myprodfinal"
+version = "0.1.0"
+description = "LOTTY A/B Platform"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy",
+    "python-dotenv",
+    "bcrypt",
+    "pytest",
+    "httpx",
+    "ruff"
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+ignore = ["E731", "F841", "E722"]
+
+[tool.pytest.ini_options]
+addopts = "--cov=src --cov-report=term-missing"

@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports:
+      - "80:80"
+    environment:
+      - PROD_SECRET=
+      - SMTP_PASSWORD=
+      - TELEGRAM_BOT_TOKEN=
+    restart: unless-stopped

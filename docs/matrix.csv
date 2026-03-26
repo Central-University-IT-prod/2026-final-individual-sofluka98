@@ -1,0 +1,52 @@
+ID задания,ID критерия,Проблема/риск,Где реализовано,Как проверяется,Какие данные нужны,Статус
+3.7,B1-1,Без предусловий жюри не запустит систему,README.md,Прочитать README проверить наличие предусловий,—,Done
+3.7,B1-2,Без команд запуска невозможен старт,README.md,Выполнить команды из README,—,Done
+3.7,B1-3,Скрытые шаги блокируют запуск,"Dockerfile, docker-compose.yml",docker-compose up -d --build без ручных действий,—,Done
+3.7,B1-4,Сервис не стартует,"src/main.py:startup, /health, /ready",curl localhost:8000/health → 200,—,Done
+3.7,B1-5,Сквозной сценарий не работает,"src/features.py, tests/test_full_flow.py",Запустить test_full_flow,Тестовые данные из conftest,Done
+1.3,B2-1,Без active exp возвращается не default,src/features.py:evaluate_feature,GET /feature для флага без эксперимента → default_value,"Флаг button_color, default=blue",Done
+2.7,B2-2,Пользователь вне таргетинга получает вариант,src/features.py:assign_user_to_experiment,GET /feature для пользователя не прошедшего targeting SQL,Флаг с targeting condition,Done
+3.4,B2-3,Подходящий пользователь не получает вариант,src/features.py:assign_user_to_experiment,GET /feature для пользователя в fraction → variant value,"LAUNCHED experiment, fraction=1.0",Done
+3.5,B2-4,Результат меняется без изменения конфигурации,"src/features.py:getfrac (SHA1 hash), user_experiments PK",Повторный GET /feature → тот же результат,Один и тот же user_id,Done
+3.4,B2-5,Распределение не соответствует весам,src/features.py:assign_user_to_experiment,Проверка с N пользователями: распределение ≈ заданным весам,"N users, experiment с двумя вариантами",Done
+2.5,B3-1,Переход DRAFT→REVIEW отсутствует,src/features.py:set_experiment_state,PUT /experiment/{id}/state state=REVIEW,Experiment в DRAFT,Done
+2.4,B3-2,REVIEW→APPROVED не учитывает условия,src/features.py:set_experiment_state,Admin approve → score=2 → APPROVED,"Admin user, experiment в REVIEW",Done
+2.4,B3-3,Запуск без одобрений,src/features.py:set_experiment_state,Попытка LAUNCHED без score≥2 → 400,"Experiment в APPROVED, score<2",Done
+2.5,B3-4,Невалидные переходы выполняются,src/features.py:valid_transitions,PUT state=LAUNCHED из DRAFT → 400,Experiment в DRAFT,Done
+0.3,B3-5,Неназначенный пользователь влияет на ревью,"src/features.py:set_experiment_state, experimenter_approvers",Approver без назначения → 403,Approver не в experimenter_approvers,Done
+4.2,B4-1,Невалидные типы принимаются,src/features.py:add_events,POST /events what=UNKNOWN → error,Несуществующий event type,Done
+4.2,B4-2,Неполное событие принимается,src/features.py:add_events,POST /events без required params → error,Event type с required_parameters,Done
+4.3,B4-3,Дубликат учитывается как новое событие,scheme.sql UNIQUE + ON CONFLICT DO NOTHING,Повторная отправка того же события → processed=0,Одинаковое событие дважды,Done
+4.4,B4-4,Экспозиция не связана с решением,src/features.py:create_decision_id,GET /feature → decision_id POST /events с decision_id,User + launched experiment,Done
+4.4,B4-5,Конверсия без подтверждённой экспозиции,src/features.py:report CONFIRMED_EXPOSURE filter,Report с attribution=CONFIRMED_EXPOSURE: без EXPOSURE → 0,Metric с CONFIRMED_EXPOSURE,Done
+6.2,B5-1,Метрика контроля не задана,rules.condition (SQL содержит метрику),POST /rule с condition SQL содержащим metric,Condition SQL,Done
+6.2,B5-2,Порог не задан,rules.condition (SQL содержит порог),POST /rule с condition SQL содержащим threshold,Condition SQL с > 0,Done
+6.3,B5-3,Превышение не обнаруживается,src/features.py:check_rules,Trigger rule → detected,Rule + triggering event,Done
+6.4,B5-4,Действие не выполняется,src/features.py:check_rules,STOP_EXPERIMENT → state=PAUSED,Rule + experiment,Done
+6.5,B5-5,Срабатывание не в аудите,src/features.py:check_rules log_history,Проверить history после trigger,Rule trigger scenario,Done
+3.6,B5-6,Ограничение участия не применяется,src/features.py:assign_user,User в 3 экспериментах → 4-й не назначается,3 active experiments for user,Done
+5.2,B6-1,Фильтр периода не влияет,src/features.py:get_report from_ts/to_ts,GET /report с from_ts/to_ts → filtered results,2 события в разные месяцы,Done
+5.3,B6-2,Нет разреза по вариантам,src/features.py:get_report,Report → variants[] с per-variant metrics,Experiment с 2 вариантами,Done
+5.4,B6-3,Нет выбранных метрик в отчёте,src/features.py:get_report,Report содержит все metrics из конфигурации,Experiment с настроенными metrics,Done
+2.6,B6-4,Исход нельзя зафиксировать,src/features.py:fix_decision,POST /experiment/{id}/decision outcome=rollout → ok,"Experiment, outcome",Done
+2.6,B6-5,Решение без обоснования,src/features.py:fix_decision,Decision с justification → сохранено,"Experiment, justification",Done
+D.4,B7-1,Нейминг создаёт двусмысленность,Все endpoints и таблицы,Визуальная проверка naming,—,Done
+D.4,B7-2,Границы модулей смешаны,"src/main.py, src/features.py, src/users.py, src/utils.py",Проверка ответственностей модулей,—,Done
+D.6,B7-3,Матрица не заполнена,docs/matrix.csv,Проверка полноты матрицы,—,Done
+D.4,B7-4,Решения не зафиксированы,docs/adr.md,Проверка документа ADR,—,Done
+D.4,B7-5,Нет C4 Context,docs/c4_context.mermaid,Визуальная проверка,—,Done
+D.4,B7-6,Нет C4 Container,docs/c4_container.mermaid,Визуальная проверка,—,Done
+D.4,B7-7,Нет C4 Component,docs/c4_component.mermaid,Визуальная проверка,—,Done
+D.4,B7-8,Нет карты репозитория,README.md (Repository Map section),Проверка README,—,Done
+D.7,B7-9,Ограничения не зафиксированы,docs/limitations.md,Проверка документа,—,Done
+D.4,B8-1,Негативные сценарии не проверяются,"tests/test_b3_lifecycle.py, tests/test_b4_events.py",pytest tests/ -v,—,Done
+D.4,B8-2,Нет тестов критичного пути,"tests/test_full_flow.py, tests/test_b5_b6.py",pytest tests/ -v,—,Done
+D.4,B8-4,Нет отчёта покрытия,"docs/test_report.md, pytest --cov",pytest --cov=src tests/,—,Done
+3.7,B9-1,Readiness отсутствует,src/main.py:ready,GET /ready → 200,—,Done
+3.7,B9-2,Liveness отсутствует,src/main.py:health,GET /health → 200,—,Done
+D.4,B9-3,Метрики отсутствуют,src/features.py:get_metrics,GET /metrics → JSON,Admin token,Done
+D.4,B9-4,Логи неструктурированные,src/utils.py:JsonFormatter,Проверить stdout → JSON,—,Done
+D.4,B9-6,Поведение под нагрузкой не описано,docs/limitations.md (load section),Проверить документацию,—,Done
+D.4,B9-7,Горячие пути без оптимизации,scheme.sql (indices),EXPLAIN QUERY PLAN,—,Done
+D.4,B10-1,Линтинг не автоматизирован,pyproject.toml [tool.ruff],ruff check src/,—,Done
+D.4,B10-2,Форматирование не автоматизировано,pyproject.toml [tool.ruff],ruff format src/,—,Done
